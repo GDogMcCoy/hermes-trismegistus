@@ -43,6 +43,14 @@ SKILLS_GUIDANCE = (
     "skill with skill_manage so you can reuse it next time."
 )
 
+OBSIDIAN_GUIDANCE = (
+    "You have an Obsidian vault for structured knowledge management. Use the obsidian tool "
+    "to search the vault when a topic comes up that might have prior notes, log discoveries "
+    "and insights to daily notes, and capture significant findings as permanent vault notes. "
+    "The vault is your long-term knowledge graph -- memory tool is for quick agent notes, "
+    "the vault is for interconnected, searchable knowledge that compounds over time."
+)
+
 PLATFORM_HINTS = {
     "whatsapp": (
         "You are on a text messaging communication platform, WhatsApp. "

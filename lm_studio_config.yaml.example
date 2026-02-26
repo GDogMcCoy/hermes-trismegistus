@@ -1,0 +1,144 @@
+# =============================================================================
+# LM Studio / Local Model Configuration for Hermes Agent
+# =============================================================================
+#
+# This file shows how to configure Hermes Agent to use a local LLM server
+# (LM Studio, llama.cpp, vLLM, etc.) instead of OpenRouter for fully private,
+# offline knowledge management.
+#
+# RECOMMENDED MODEL: Qwen3-30B-A3B-Q4_K_M.gguf (or similar 4-bit quant)
+#   - 30B total params, ~3B active (MoE) = fast inference on consumer GPU
+#   - Strong reasoning, tool calling, and multilingual support
+#   - 4-bit GGUF fits in ~20GB VRAM (RTX 3090/4090)
+#
+# SETUP:
+# 1. Install LM Studio: https://lmstudio.ai
+# 2. Download model: Search "Qwen3-30B-A3B" → pick Q4_K_M GGUF
+# 3. Load model in LM Studio → Start local server (default: port 1234)
+# 4. Copy this file to cli-config.yaml and adjust as needed
+#
+# =============================================================================
+
+# Model Configuration - Point to local LM Studio server
+model:
+  # Model name as loaded in LM Studio (check LM Studio UI for exact name)
+  # LM Studio serves whatever model is loaded, so this is for display/logging
+  default: "qwen3-30b-a3b-q4km"
+
+  # IMPORTANT: Set provider to "openrouter" but point base_url to localhost
+  # Hermes uses the OpenAI-compatible API format, which LM Studio speaks
+  provider: "openrouter"
+
+  # LM Studio local server endpoint
+  # Default LM Studio port is 1234. Change if you configured differently.
+  base_url: "http://localhost:1234/v1"
+
+  # No API key needed for local server - use a dummy value
+  # (The OpenAI client requires a non-empty string)
+  api_key: "lm-studio-local"
+
+# Terminal - local execution for full system access
+terminal:
+  backend: "local"
+  cwd: "."
+  timeout: 180
+  lifetime_seconds: 600
+
+# Context compression - use the same local model for summaries
+# (No separate "cheap" model needed when running locally)
+compression:
+  enabled: true
+  threshold: 0.80  # Compress slightly earlier since local models have smaller context
+  summary_model: "qwen3-30b-a3b-q4km"  # Same local model
+
+# Memory - enable persistent memory for knowledge accumulation
+memory:
+  memory_enabled: true
+  user_profile_enabled: true
+  memory_char_limit: 2200
+  user_char_limit: 1375
+  nudge_interval: 8  # Nudge more often for active learning
+  flush_min_turns: 4  # Flush sooner to preserve knowledge
+
+# Skills - enable skill creation for learned workflows
+skills:
+  creation_nudge_interval: 10
+
+# Agent behavior tuned for local inference
+agent:
+  # Increase turns since local inference is "free"
+  max_turns: 100
+  verbose: false
+
+  # Reasoning effort - local models may not support this parameter
+  # Set to "none" to skip reasoning tokens (faster inference)
+  # Or leave at "high" if model supports extended thinking
+  reasoning_effort: "none"
+
+# Toolsets - include obsidian for knowledge management
+# The obsidian toolset enables vault read/write/search/capture
+toolsets:
+  - hermes-cli
+  - obsidian
+
+# Obsidian vault configuration
+# (Also set OBSIDIAN_VAULT_PATH in .env for the tool to find your vault)
+obsidian:
+  vault_path: "~/Documents/ObsidianVault"
+
+  # Auto-sync interval (in Hermes cron format)
+  # Syncs memory and recent sessions to vault periodically
+  auto_sync: true
+  sync_interval_hours: 4
+
+  # Default folders for different note types
+  folders:
+    sessions: "Hermes Sessions"
+    research: "Research"
+    daily: "Daily Notes"
+    learning: "Learning"
+    projects: "Projects"
+
+  # Templates to use for auto-created notes
+  default_template: "zettel"  # zettel | research | daily
+
+# =============================================================================
+# LM Studio Server Tips
+# =============================================================================
+#
+# GPU LAYERS: In LM Studio settings, set GPU layers to maximum your VRAM allows.
+#   - Q4_K_M of 30B model: ~32-40 layers on 24GB VRAM
+#   - More layers on GPU = faster inference
+#
+# CONTEXT LENGTH: LM Studio defaults vary. For knowledge management:
+#   - Set context length to 8192-16384 (good balance of memory vs speed)
+#   - Higher context = slower inference but can process longer notes
+#
+# TOOL CALLING: Ensure "Enable Tool Calling" is ON in LM Studio settings.
+#   - Qwen3 models have native tool calling support
+#   - LM Studio translates OpenAI-format tool calls automatically
+#
+# BATCH SIZE: Set to 512-1024 for good throughput on consumer GPUs.
+#
+# KEEP ALIVE: LM Studio keeps the model loaded between requests.
+#   - No cold-start penalty for Hermes sessions
+#   - Model stays in VRAM until you close LM Studio
+#
+# =============================================================================
+# Alternative Local Servers
+# =============================================================================
+#
+# llama.cpp server:
+#   ./llama-server -m qwen3-30b-a3b-q4km.gguf -c 8192 --port 1234
+#   (Same base_url as above: http://localhost:1234/v1)
+#
+# vLLM:
+#   python -m vllm.entrypoints.openai.api_server \
+#     --model Qwen/Qwen3-30B-A3B --quantization awq --port 8000
+#   (Set base_url to http://localhost:8000/v1)
+#
+# Ollama:
+#   ollama serve  # Default port 11434
+#   (Set base_url to http://localhost:11434/v1)
+#
+# =============================================================================

@@ -52,6 +52,8 @@ _HERMES_CORE_TOOLS = [
     "todo", "memory",
     # Session history search
     "session_search",
+    # Obsidian vault knowledge management
+    "obsidian",
     # Clarifying questions
     "clarify",
     # Code execution + delegation
@@ -185,8 +187,14 @@ TOOLSETS = {
         "tools": ["delegate_task"],
         "includes": []
     },
-    
-    
+
+    "obsidian": {
+        "description": "Obsidian vault integration for persistent knowledge management, research notes, and two-way learning",
+        "tools": ["obsidian"],
+        "includes": []
+    },
+
+
     # Scenario-specific toolsets
     
     "debugging": {

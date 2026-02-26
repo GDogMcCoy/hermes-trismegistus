@@ -336,6 +336,7 @@ platform_toolsets:
 #   tts          - Text-to-speech (Edge TTS free, ElevenLabs, OpenAI)
 #   cronjob      - Schedule and manage automated tasks (CLI-only)
 #   rl           - RL training tools (Tinker-Atropos)
+#   obsidian     - Obsidian vault integration (read, write, search, daily notes, session capture)
 #
 # Composite toolsets:
 #   debugging    - terminal + web + file (for troubleshooting)
@@ -439,6 +440,57 @@ code_execution:
 delegation:
   max_iterations: 50                          # Max tool-calling turns per child (default: 25)
   default_toolsets: ["terminal", "file", "web"]  # Default toolsets for subagents
+
+# =============================================================================
+# Obsidian Vault Integration
+# =============================================================================
+# Deep integration with Obsidian for persistent knowledge management,
+# research workflows, and two-way active learning.
+#
+# The obsidian tool provides: read, create, edit, search, list, backlinks,
+# daily notes, and session capture directly in your vault.
+#
+# SETUP:
+# 1. Set OBSIDIAN_VAULT_PATH in .env (or configure vault_path below)
+# 2. Add "obsidian" to your toolsets list
+# 3. Optionally enable auto-sync for memory/session export
+#
+obsidian:
+  # Path to your Obsidian vault (overrides OBSIDIAN_VAULT_PATH env var)
+  # vault_path: "~/Documents/ObsidianVault"
+
+  # Auto-sync Hermes memory and sessions to vault
+  auto_sync: false
+  sync_interval_hours: 4
+
+  # Default folders for different note types
+  folders:
+    sessions: "Hermes Sessions"    # Captured session summaries
+    research: "Research"           # Research notes
+    daily: "Daily Notes"           # Daily log notes
+    learning: "Learning"           # Active learning notes
+    projects: "Projects"           # Project-specific notes
+
+  # Default template for new notes: zettel | research | daily
+  default_template: "zettel"
+
+# =============================================================================
+# Local LLM Server (LM Studio / llama.cpp / vLLM)
+# =============================================================================
+# For fully private, offline operation, point Hermes at a local model server.
+# See lm_studio_config.yaml.example for a complete local-only configuration.
+#
+# Quick setup:
+#   model:
+#     default: "qwen3-30b-a3b-q4km"
+#     base_url: "http://localhost:1234/v1"   # LM Studio default port
+#     api_key: "lm-studio-local"             # Dummy key (required by client)
+#
+# The local server must be OpenAI-compatible and support tool calling.
+# Recommended models for knowledge management:
+#   - Qwen3-30B-A3B (Q4_K_M) - Best balance of quality and speed
+#   - Qwen2.5-32B (Q4_K_M) - Strong reasoning, good tool calling
+#   - Mistral-Small-24B (Q4_K_M) - Lighter option for smaller GPUs
 
 # =============================================================================
 # Display
